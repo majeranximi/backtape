@@ -100,8 +100,16 @@ if [ -e "$HOME/.config/systemd/user/klipiarka.service" ]; then
 fi
 
 make install PREFIX="$HOME/.local" SYSTEMD_USER_DIR="$HOME/.config/systemd/user" >/dev/null
-systemctl --user daemon-reload
-systemctl --user enable --now backtape.service
+if systemctl --user show-environment >/dev/null 2>&1; then
+  systemctl --user daemon-reload
+  systemctl --user enable --now backtape.service
+else
+  # bez systemd (OpenRC, runit, s6): autostart XDG przy logowaniu i start od razu
+  mkdir -p "$HOME/.config/autostart"
+  printf '[Desktop Entry]\nType=Application\nName=Backtape recorder\nExec=%s daemon\nNoDisplay=true\n' \
+    "$HOME/.local/bin/backtape" > "$HOME/.config/autostart/backtape-recorder.desktop"
+  setsid "$HOME/.local/bin/backtape" daemon >/dev/null 2>&1 < /dev/null &
+fi
 update-desktop-database "$HOME/.local/share/applications" 2>/dev/null || true
 gtk-update-icon-cache -q -t "$HOME/.local/share/icons/hicolor" 2>/dev/null || true
 echo "Installed. Backtape records in the background; Alt+F8 saves a clip. Open it from the app menu."

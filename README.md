@@ -96,7 +96,7 @@ System-wide installs can use `make install PREFIX=/usr`.
 
 ## Using it
 
-1. Open **Backtape** from the app menu. When it is installed from a package, turn on **Settings → General → Start on login** once, so the recorder runs in the background.
+1. Open **Backtape** from the app menu. When it is installed from a package, turn on **Settings → General → Start on login** once, so the recorder runs in the background. With systemd this enables a user service; without it (OpenRC, runit, s6) it adds an XDG autostart entry that your desktop starts at login.
 2. Play. Press **Alt+F8** to save the last minutes. A shutter sound and a notification confirm the save.
 3. Click a clip in the gallery to trim it, mute tracks you don't want, and press **Save clip**.
 

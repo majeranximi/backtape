@@ -114,15 +114,38 @@ def service_request(cmd, **kw):
         return None
 
 
-def start_service():
-    known = shutil.which("systemctl") and subprocess.run(
+# Bez systemd (OpenRC, runit, s6 – np. większość Gentoo) usługa startuje przez autostart XDG przy logowaniu.
+AUTOSTART = C.CONFIG_DIR.parent / "autostart" / "backtape-recorder.desktop"
+
+
+def systemd_user():
+    """Czy działa menedżer usług użytkownika systemd i zna backtape.service."""
+    return bool(shutil.which("systemctl")) and subprocess.run(
         ["systemctl", "--user", "cat", "backtape.service"], capture_output=True).returncode == 0
-    if known:
+
+
+def daemon_command():
+    exe = shutil.which("backtape")
+    if exe:
+        return [exe, "daemon"]
+    return ["env", f"PYTHONPATH={Path(__file__).resolve().parent.parent}", sys.executable, "-m", "backtape", "daemon"]
+
+
+def set_xdg_autostart(on):
+    if on:
+        AUTOSTART.parent.mkdir(parents=True, exist_ok=True)
+        AUTOSTART.write_text("[Desktop Entry]\nType=Application\nName=Backtape recorder\n"
+                             f"Exec={' '.join(daemon_command())}\nNoDisplay=true\n")
+    else:
+        AUTOSTART.unlink(missing_ok=True)
+
+
+def start_service():
+    if systemd_user():
         subprocess.Popen(["systemctl", "--user", "start", "backtape.service"])
     else:
-        pkg_parent = str(Path(__file__).resolve().parent.parent)
-        subprocess.Popen([sys.executable, "-m", "backtape.daemon"], cwd=pkg_parent,
-                         start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        subprocess.Popen(daemon_command(), start_new_session=True,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
 def clip_title(path: Path, meta: dict):
@@ -1547,8 +1570,11 @@ class SettingsPage(Gtk.Box):
         self.folder.set_subtitle(c["output_dir"])
         self.mix.set_active(c["mix_track"])
         self.auto_game.set_active(c["auto_game_track"])
-        enabled = subprocess.run(["systemctl", "--user", "is-enabled", "backtape.service"],
-                                 capture_output=True, text=True).stdout.strip() == "enabled"
+        if systemd_user():
+            enabled = subprocess.run(["systemctl", "--user", "is-enabled", "backtape.service"],
+                                     capture_output=True, text=True).stdout.strip() == "enabled"
+        else:
+            enabled = AUTOSTART.exists()
         self.autostart.set_active(enabled)
         self._update_estimate()
         self._build_tracks()
@@ -1808,8 +1834,13 @@ class SettingsPage(Gtk.Box):
     def _on_autostart(self, row, _p):
         if self._loading:
             return
-        subprocess.Popen(["systemctl", "--user", "enable" if row.get_active() else "disable", "backtape.service"],
-                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        if systemd_user():
+            subprocess.Popen(["systemctl", "--user", "enable" if row.get_active() else "disable", "backtape.service"],
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        else:
+            set_xdg_autostart(row.get_active())
+            if row.get_active() and service_request("status") is None:
+                start_service()
 
     def apply(self):
         old_dir = self.window.cfg["output_dir"]

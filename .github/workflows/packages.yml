@@ -133,6 +133,14 @@ jobs:
           command -v ffmpeg && command -v pactl && command -v make
           python3 -c 'import gi; gi.require_version("Gtk","4.0"); gi.require_version("Adw","1"); from gi.repository import Gtk, Adw; print("GTK", Gtk.get_major_version(), Gtk.get_minor_version(), "Adw", Adw.get_major_version(), Adw.get_minor_version())'
           python3 -c 'import ctypes.util; assert ctypes.util.find_library("mpv"), "libmpv"; print("libmpv ok")'
+      - name: Full install without systemd (like OpenRC on Gentoo)
+        run: |
+          ./install.sh
+          cat ~/.config/autostart/backtape-recorder.desktop
+          sleep 3
+          ~/.local/bin/backtape status | grep '"running"'
+          ./uninstall.sh
+          test ! -e ~/.config/autostart/backtape-recorder.desktop
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')

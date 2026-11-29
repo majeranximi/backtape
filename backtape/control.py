@@ -28,7 +28,7 @@ def main():
     try:
         print(json.dumps(request(cmd, timeout=70 if cmd == "save" else 3), indent=2, ensure_ascii=False))
     except OSError:
-        print("Backtape service is not running (systemctl --user start backtape)")
+        print("The Backtape recorder is not running. Start it from the app, or run: backtape daemon &")
         sys.exit(1)
 
 
