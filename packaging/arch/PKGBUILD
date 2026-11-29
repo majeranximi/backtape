@@ -1,6 +1,6 @@
 # Maintainer: majeranximi <351011392+majeranximi@users.noreply.github.com>
 pkgname=backtape
-pkgver=0.1.1
+pkgver=0.1.2
 pkgrel=1
 pkgdesc="Replay buffer clipper for Linux gamers: save the last minutes with a hotkey, trim clips, mix audio tracks"
 arch=('any')

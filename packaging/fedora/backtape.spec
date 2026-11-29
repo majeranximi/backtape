@@ -1,5 +1,5 @@
 Name:           backtape
-Version:        0.1.1
+Version:        0.1.2
 Release:        1%{?dist}
 Summary:        Replay buffer clipper for Linux gamers
 License:        GPL-3.0-only
@@ -47,6 +47,9 @@ make test
 %{_userunitdir}/backtape.service
 
 %changelog
+* Sun Nov 29 2026 majeranximi <351011392+majeranximi@users.noreply.github.com> - 0.1.2-1
+- Work without systemd (OpenRC, runit, s6) via XDG autostart; Gentoo overlay fixes
+
 * Sun Nov 29 2026 majeranximi <351011392+majeranximi@users.noreply.github.com> - 0.1.1-1
 - install.sh installs missing dependencies and builds gpu-screen-recorder where it is not packaged
 

@@ -1,3 +1,11 @@
+backtape (0.1.2) unstable; urgency=medium
+
+  * Work without systemd (OpenRC, runit, s6): XDG autostart and a private
+    runtime directory when XDG_RUNTIME_DIR is missing.
+  * Gentoo: valid overlay layout and Python 3.14 support.
+
+ -- majeranximi <351011392+majeranximi@users.noreply.github.com>  Sun, 29 Nov 2026 22:15:13 +0100
+
 backtape (0.1.1) unstable; urgency=medium
 
   * install.sh installs missing dependencies with the distro package manager
