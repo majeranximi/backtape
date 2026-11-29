@@ -1,3 +1,10 @@
+backtape (0.1.1) unstable; urgency=medium
+
+  * install.sh installs missing dependencies with the distro package manager
+    and builds gpu-screen-recorder from source where it is not packaged.
+
+ -- majeranximi <351011392+majeranximi@users.noreply.github.com>  Sun, 29 Nov 2026 15:47:56 +0100
+
 backtape (0.1.0) unstable; urgency=medium
 
   * Initial release.
