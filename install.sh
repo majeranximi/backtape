@@ -24,8 +24,13 @@ build_gsr() {
   echo "Building gpu-screen-recorder $GSR_VERSION from source (this takes a few minutes)..."
   dir=$(mktemp -d)
   git clone --quiet --depth 1 --branch "$GSR_VERSION" "$GSR_REPO" "$dir/gsr"
-  (cd "$dir/gsr" && meson setup build --prefix=/usr --buildtype=release -Dstrip=true -Dffmpeg_static=true \
-     && ninja -C build && $sudo ninja -C build install)
+  if ! (cd "$dir/gsr" && meson setup build --prefix=/usr --buildtype=release -Dstrip=true -Dffmpeg_static=true \
+     && ninja -C build && $sudo ninja -C build install); then
+    echo "Building gpu-screen-recorder failed. End of the bundled FFmpeg build logs:"
+    for log in "$dir"/gsr/build/extra/ffmpeg/*/build.log; do [ -f "$log" ] && { echo "== $log"; tail -n 25 "$log"; }; done
+    rm -rf "$dir"
+    return 1
+  fi
   rm -rf "$dir"
 }
 
