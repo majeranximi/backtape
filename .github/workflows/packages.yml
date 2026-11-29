@@ -6,10 +6,6 @@ on:
     tags: ["v*"]
   pull_request:
 
-# smoke test: the installed launcher imports the whole GUI (GTK 4 + libadwaita) without a display
-env:
-  SMOKE: python3 -c "import sys; sys.path.insert(0, '/usr/share/backtape'); import backtape.gui, backtape.daemon; print('import ok')"
-
 jobs:
   deb:
     name: deb (${{ matrix.image }})
@@ -31,7 +27,7 @@ jobs:
         run: |
           DEBIAN_FRONTEND=noninteractive apt-get install -y ./out/backtape_*.deb
           backtape status || true
-          $SMOKE
+          python3 packaging/smoke_test.py
       - uses: actions/upload-artifact@v4
         with:
           name: deb-${{ strategy.job-index }}
@@ -56,7 +52,7 @@ jobs:
           dnf copr enable -y brycensranch/gpu-screen-recorder-git
           dnf install -y ./out/*.rpm
           backtape status || true
-          $SMOKE
+          python3 packaging/smoke_test.py
       - uses: actions/upload-artifact@v4
         with:
           name: rpm
@@ -83,7 +79,7 @@ jobs:
           pacman -S --noconfirm --needed python python-gobject gtk4 libadwaita mpv ffmpeg libpulse libnotify
           pacman -Udd --noconfirm out/*.pkg.tar.zst
           backtape status || true
-          $SMOKE
+          python3 packaging/smoke_test.py
       - uses: actions/upload-artifact@v4
         with:
           name: arch
