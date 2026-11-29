@@ -14,16 +14,28 @@ check_deps() {
   python3 -c 'import ctypes.util, sys; sys.exit(0 if ctypes.util.find_library("mpv") else 1)' || missing+=("libmpv")
 }
 
-# Brakujące zależności instalujemy menedżerem pakietów dystrybucji. gpu-screen-recorder osobno,
-# bo nie każda dystrybucja go ma – wtedy tylko podpowiedź zamiast przerwania instalacji.
+GSR_VERSION=6.2.0
+GSR_REPO=https://repo.dec05eba.com/gpu-screen-recorder
+
+# gpu-screen-recorder ze źródeł (Debian, Ubuntu, openSUSE go nie mają). -Dffmpeg_static=true buduje
+# własny FFmpeg z poprawkami autora, więc działa niezależnie od wersji FFmpeg w systemie (jak wersja Flatpak).
+build_gsr() {
+  local sudo="$1" dir
+  echo "Building gpu-screen-recorder $GSR_VERSION from source (this takes a few minutes)..."
+  dir=$(mktemp -d)
+  git clone --quiet --depth 1 --branch "$GSR_VERSION" "$GSR_REPO" "$dir/gsr"
+  (cd "$dir/gsr" && meson setup build --prefix=/usr --buildtype=release -Dstrip=true -Dffmpeg_static=true \
+     && ninja -C build && $sudo ninja -C build install)
+  rm -rf "$dir"
+}
+
+# Brakujące zależności instalujemy menedżerem pakietów dystrybucji.
 install_deps() {
   local sudo=""; [ "$(id -u)" -eq 0 ] || sudo="sudo"
   if command -v pacman >/dev/null; then
     # Arch nie wspiera częściowych aktualizacji, więc -Syu; w terminalu pacman pyta o zgodę
     local yes=""; [ -t 0 ] || yes="--noconfirm"
-    $sudo pacman -Syu --needed $yes python-gobject gtk4 libadwaita mpv ffmpeg libpulse libnotify make
-    $sudo pacman -S --needed $yes gpu-screen-recorder 2>/dev/null \
-      || echo "gpu-screen-recorder is not in your repositories: install it from the AUR (e.g. yay -S gpu-screen-recorder)."
+    $sudo pacman -Syu --needed $yes python-gobject gtk4 libadwaita mpv ffmpeg libpulse libnotify make gpu-screen-recorder
   elif command -v dnf >/dev/null; then
     $sudo dnf install -y python3-gobject gtk4 libadwaita mpv-libs ffmpeg-free pulseaudio-utils libnotify make
     { $sudo dnf install -y dnf-plugins-core && $sudo dnf copr enable -y brycensranch/gpu-screen-recorder-git \
@@ -31,12 +43,22 @@ install_deps() {
   elif command -v apt-get >/dev/null; then
     $sudo apt-get update
     $sudo apt-get install -y python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 libmpv2 ffmpeg pulseaudio-utils libnotify-bin make
-    command -v gpu-screen-recorder >/dev/null \
-      || echo "gpu-screen-recorder is not packaged for Debian/Ubuntu: build it from https://git.dec05eba.com/gpu-screen-recorder/about/"
+    if ! command -v gpu-screen-recorder >/dev/null; then
+      $sudo apt-get install -y build-essential meson ninja-build pkg-config git cmake nasm python3 \
+        libx11-dev libxcomposite-dev libxrandr-dev libxfixes-dev libxdamage-dev libwayland-dev libwayland-bin \
+        wayland-protocols libva-dev libpulse-dev libdrm-dev libcap-dev libcap2-bin libdbus-1-dev libvulkan-dev \
+        linux-libc-dev libpipewire-0.3-dev libspa-0.2-dev libgl-dev libegl-dev libglvnd-dev
+      build_gsr "$sudo"
+    fi
   elif command -v zypper >/dev/null; then
     $sudo zypper install -y python3-gobject typelib-1_0-Gtk-4_0 typelib-1_0-Adw-1 libmpv2 ffmpeg pulseaudio-utils libnotify-tools make
-    command -v gpu-screen-recorder >/dev/null \
-      || echo "gpu-screen-recorder is not in your repositories: build it from https://git.dec05eba.com/gpu-screen-recorder/about/"
+    if ! command -v gpu-screen-recorder >/dev/null; then
+      $sudo zypper install -y gcc gcc-c++ meson ninja pkgconf git cmake nasm python3 \
+        libX11-devel libXcomposite-devel libXrandr-devel libXfixes-devel libXdamage-devel wayland-devel \
+        wayland-protocols-devel libva-devel libpulse-devel libdrm-devel libcap-devel libcap-progs dbus-1-devel \
+        vulkan-headers linux-glibc-devel pipewire-devel Mesa-libGL-devel Mesa-libEGL-devel libglvnd-devel
+      build_gsr "$sudo"
+    fi
   else
     echo "Unknown package manager. Install these yourself:"; printf '  - %s\n' "${missing[@]}"; exit 1
   fi

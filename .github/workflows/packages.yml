@@ -75,9 +75,7 @@ jobs:
           mkdir -p out && cp /tmp/b/*.pkg.tar.zst out/
       - name: Install and smoke test
         run: |
-          # gpu-screen-recorder is in the AUR on plain Arch, so skip only that dependency here
-          pacman -S --noconfirm --needed python python-gobject gtk4 libadwaita mpv ffmpeg libpulse libnotify
-          pacman -Udd --noconfirm out/*.pkg.tar.zst
+          pacman -U --noconfirm out/*.pkg.tar.zst
           backtape status || true
           python3 packaging/smoke_test.py
       - uses: actions/upload-artifact@v4
@@ -88,6 +86,7 @@ jobs:
   install-script:
     name: install.sh (${{ matrix.image }})
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -96,12 +95,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install dependencies with install.sh
-        # gpu-screen-recorder is missing from some repositories, so the script may exit non-zero on that alone
+        # builds gpu-screen-recorder from source where the distro does not package it
+        run: ./install.sh --deps-only
+      - name: All dependencies are present
         run: |
-          (command -v bash || (command -v zypper && zypper install -y bash)) >/dev/null
-          ./install.sh --deps-only || true
-      - name: Everything except gpu-screen-recorder is present
-        run: |
+          gpu-screen-recorder --version
           command -v ffmpeg && command -v pactl && command -v make
           python3 -c 'import gi; gi.require_version("Gtk","4.0"); gi.require_version("Adw","1"); from gi.repository import Gtk, Adw; print("GTK", Gtk.get_major_version(), Gtk.get_minor_version(), "Adw", Adw.get_major_version(), Adw.get_minor_version())'
           python3 -c 'import ctypes.util; assert ctypes.util.find_library("mpv"), "libmpv"; print("libmpv ok")'

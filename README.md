@@ -45,7 +45,7 @@ git clone https://github.com/majeranximi/backtape && cd backtape/packaging/arch
 makepkg -si
 ```
 
-CachyOS ships `gpu-screen-recorder` in its repositories. On plain Arch, install it from the AUR first.
+`gpu-screen-recorder` comes from the official `extra` repository.
 
 ### Fedora
 
@@ -62,7 +62,7 @@ For H.264 exports, use the `ffmpeg` from RPM Fusion instead of `ffmpeg-free`.
 sudo apt install ./backtape_*_all.deb
 ```
 
-`gpu-screen-recorder` is not packaged by Debian or Ubuntu. Build it from source following [its README](https://git.dec05eba.com/gpu-screen-recorder/about/) before starting Backtape.
+`gpu-screen-recorder` is not packaged by Debian or Ubuntu. `./install.sh --deps-only` from this repository builds and installs it for you (a few minutes), or follow [its README](https://git.dec05eba.com/gpu-screen-recorder/about/).
 
 ### Gentoo
 
@@ -76,7 +76,7 @@ emerge -av media-video/backtape
 
 ### Any other distribution
 
-Install the dependencies with your package manager. Then, without root:
+On Arch, Fedora, Debian, Ubuntu, openSUSE and their derivatives, `install.sh` installs the missing dependencies with your package manager (asking for your password) and builds `gpu-screen-recorder` from source where the distribution does not package it. Elsewhere, install the dependencies yourself first.
 
 ```sh
 git clone https://github.com/majeranximi/backtape && cd backtape

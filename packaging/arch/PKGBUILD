@@ -6,7 +6,6 @@ pkgdesc="Replay buffer clipper for Linux gamers: save the last minutes with a ho
 arch=('any')
 url="https://github.com/majeranximi/backtape"
 license=('GPL-3.0-only')
-# gpu-screen-recorder: CachyOS repos or the AUR on plain Arch
 depends=('python' 'python-gobject' 'gtk4' 'libadwaita' 'mpv' 'ffmpeg' 'libpulse' 'libnotify' 'gpu-screen-recorder')
 source=("$pkgname-$pkgver.tar.gz::$url/archive/v$pkgver.tar.gz")
 sha256sums=('SKIP')
