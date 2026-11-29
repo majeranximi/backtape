@@ -66,13 +66,20 @@ sudo apt install ./backtape_*_all.deb
 
 ### Gentoo
 
-`gpu-screen-recorder` is available in the GURU overlay. Copy the ebuild into a local overlay, then:
+Backtape comes as a small overlay; `gpu-screen-recorder` comes from GURU. As root:
 
 ```sh
-cp -r packaging/gentoo/media-video/backtape /var/db/repos/local/media-video/
-cd /var/db/repos/local/media-video/backtape && ebuild backtape-*.ebuild manifest
+emerge -an app-eselect/eselect-repository dev-vcs/git
+eselect repository enable guru && emaint sync -r guru
+eselect repository create backtape
+git clone https://github.com/majeranximi/backtape /tmp/backtape
+cp -r /tmp/backtape/packaging/gentoo/media-video /var/db/repos/backtape/
+ebuild /var/db/repos/backtape/media-video/backtape/backtape-*.ebuild manifest
+printf 'media-video/backtape ~amd64\nmedia-video/gpu-screen-recorder ~amd64\n' >> /etc/portage/package.accept_keywords/backtape
 emerge -av media-video/backtape
 ```
+
+Run `ebuild` on the copy in `/var/db/repos/backtape`, not on a loose file: outside an overlay it fails with "does not seem to have a valid PORTDIR structure".
 
 ### Any other distribution
 

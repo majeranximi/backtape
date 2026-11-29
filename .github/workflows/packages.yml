@@ -83,6 +83,33 @@ jobs:
           name: arch
           path: out/*.pkg.tar.zst
 
+  gentoo:
+    runs-on: ubuntu-latest
+    container: gentoo/stage3:latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Portage tree, eselect-repository and GURU
+        run: |
+          emerge-webrsync -q
+          emerge -q1 app-eselect/eselect-repository dev-vcs/git
+          eselect repository enable guru
+          emaint sync -r guru
+      - name: Add the ebuild the way the README describes
+        run: |
+          eselect repository create backtape
+          cp -r packaging/gentoo/media-video /var/db/repos/backtape/
+          ebuild /var/db/repos/backtape/media-video/backtape/backtape-*.ebuild manifest
+          mkdir -p /etc/portage/package.accept_keywords
+          printf 'media-video/backtape ~amd64\nmedia-video/gpu-screen-recorder ~amd64\n' > /etc/portage/package.accept_keywords/backtape
+      - name: Build and install Backtape itself
+        run: |
+          emerge --oneshot --nodeps media-video/backtape
+          head -3 /usr/bin/backtape
+          ls /usr/share/backtape/backtape/gui.py /usr/lib/systemd/user/backtape.service
+      - name: All dependencies resolve
+        run: emerge --pretend --verbose media-video/backtape
+
   install-script:
     name: install.sh (${{ matrix.image }})
     runs-on: ubuntu-latest
