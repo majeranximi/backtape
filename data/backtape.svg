@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Backtape: monogram "b" – brzuszek to nawinięta szpula, laseczka to taśma schodząca z niej stycznie -->
+  <rect x="8" y="8" width="112" height="112" rx="26" fill="#1B1A18"/>
+  <rect x="8.75" y="8.75" width="110.5" height="110.5" rx="25.25" fill="none" stroke="#3A3632" stroke-width="1.5"/>
+  <!-- taśma (pod szpulą), koniec ucięty ukośnie -->
+  <path d="M40 30 L52 22 L52 80 L40 80 Z" fill="#F1ECE4"/>
+  <!-- nawinięta taśma -->
+  <circle cx="70" cy="78" r="30" fill="#F3A73B"/>
+  <!-- rowek między taśmą a piastą -->
+  <circle cx="70" cy="78" r="14" fill="#1B1A18"/>
+  <!-- piasta z trzema ząbkami jak w kasecie -->
+  <circle cx="70" cy="78" r="10" fill="#F1ECE4"/>
+  <g fill="#1B1A18">
+    <rect x="68" y="68" width="4" height="5" rx="1"/>
+    <rect x="68" y="68" width="4" height="5" rx="1" transform="rotate(120 70 78)"/>
+    <rect x="68" y="68" width="4" height="5" rx="1" transform="rotate(240 70 78)"/>
+    <circle cx="70" cy="78" r="2.5"/>
+  </g>
+</svg>

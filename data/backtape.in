@@ -1,0 +1,3 @@
+#!/bin/sh
+export PYTHONPATH="@APPDIR@${PYTHONPATH:+:$PYTHONPATH}"
+exec @PYTHON@ -m backtape "$@"

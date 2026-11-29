@@ -1,0 +1,109 @@
+name: packages
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+# smoke test: the installed launcher imports the whole GUI (GTK 4 + libadwaita) without a display
+env:
+  SMOKE: python3 -c "import sys; sys.path.insert(0, '/usr/share/backtape'); import backtape.gui, backtape.daemon; print('import ok')"
+
+jobs:
+  deb:
+    name: deb (${{ matrix.image }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ["debian:trixie", "ubuntu:24.04", "ubuntu:rolling"]
+    container: ${{ matrix.image }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends build-essential debhelper python3
+          dpkg-buildpackage -us -uc -b
+          mkdir -p out && mv ../backtape_*.deb out/
+      - name: Install and smoke test
+        run: |
+          DEBIAN_FRONTEND=noninteractive apt-get install -y ./out/backtape_*.deb
+          backtape status || true
+          $SMOKE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deb-${{ strategy.job-index }}
+          path: out/*.deb
+
+  rpm:
+    runs-on: ubuntu-latest
+    container: fedora:latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          dnf install -y rpm-build make python3 systemd-rpm-macros
+          VER=$(rpmspec -q --qf '%{version}\n' packaging/fedora/backtape.spec | head -1)
+          mkdir -p ~/rpmbuild/SOURCES
+          tar --exclude=.git --transform "s,^\.,backtape-$VER," -czf ~/rpmbuild/SOURCES/backtape-$VER.tar.gz .
+          rpmbuild -bb packaging/fedora/backtape.spec
+          mkdir -p out && cp ~/rpmbuild/RPMS/noarch/*.rpm out/
+      - name: Install and smoke test
+        run: |
+          dnf install -y dnf-plugins-core
+          dnf copr enable -y brycensranch/gpu-screen-recorder-git
+          dnf install -y ./out/*.rpm
+          backtape status || true
+          $SMOKE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rpm
+          path: out/*.rpm
+
+  arch:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          pacman -Syu --noconfirm --needed base-devel
+          useradd -m builder
+          VER=$(sed -n 's/^pkgver=//p' packaging/arch/PKGBUILD)
+          mkdir -p /tmp/b && cp packaging/arch/PKGBUILD /tmp/b/
+          tar --exclude=.git --transform "s,^\.,backtape-$VER," -czf /tmp/b/backtape-$VER.tar.gz .
+          chown -R builder /tmp/b
+          su builder -c "cd /tmp/b && makepkg --nodeps"
+          mkdir -p out && cp /tmp/b/*.pkg.tar.zst out/
+      - name: Install and smoke test
+        run: |
+          # gpu-screen-recorder is in the AUR on plain Arch, so skip only that dependency here
+          pacman -S --noconfirm --needed python python-gobject gtk4 libadwaita mpv ffmpeg libpulse libnotify
+          pacman -Udd --noconfirm out/*.pkg.tar.zst
+          backtape status || true
+          $SMOKE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arch
+          path: out/*.pkg.tar.zst
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [deb, rpm, arch]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp packaging/gentoo/media-video/backtape/backtape-*.ebuild dist/
+          gh release create "$GITHUB_REF_NAME" dist/* --title "Backtape ${GITHUB_REF_NAME#v}" --generate-notes

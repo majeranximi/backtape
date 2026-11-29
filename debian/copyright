@@ -1,0 +1,8 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: backtape
+Source: https://github.com/majeranximi/backtape
+
+Files: *
+Copyright: 2026 majeranximi
+License: GPL-3.0-only
+ On Debian systems the full license text is in /usr/share/common-licenses/GPL-3.

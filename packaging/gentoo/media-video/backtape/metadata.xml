@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
+<pkgmetadata>
+	<maintainer type="person">
+		<email>351011392+majeranximi@users.noreply.github.com</email>
+		<name>majeranximi</name>
+	</maintainer>
+	<upstream>
+		<remote-id type="github">majeranximi/backtape</remote-id>
+	</upstream>
+</pkgmetadata>

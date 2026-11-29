@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Backtape
+GenericName=Game clips
+Comment=Save the last minutes of gameplay with a hotkey, trim clips and mix audio tracks
+Exec=@BINDIR@/backtape gui %F
+Icon=backtape
+Terminal=false
+Categories=AudioVideo;Video;Recorder;Game;
+Keywords=clip;replay;medal;shadowplay;recording;buffer;
+StartupNotify=true
+StartupWMClass=io.github.majeranximi.Backtape

@@ -1,0 +1,23 @@
+# Maintainer: majeranximi <351011392+majeranximi@users.noreply.github.com>
+pkgname=backtape
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Replay buffer clipper for Linux gamers: save the last minutes with a hotkey, trim clips, mix audio tracks"
+arch=('any')
+url="https://github.com/majeranximi/backtape"
+license=('GPL-3.0-only')
+# gpu-screen-recorder: CachyOS repos or the AUR on plain Arch
+depends=('python' 'python-gobject' 'gtk4' 'libadwaita' 'mpv' 'ffmpeg' 'libpulse' 'libnotify' 'gpu-screen-recorder')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/v$pkgver.tar.gz")
+sha256sums=('SKIP')
+
+check() {
+  cd "$pkgname-$pkgver"
+  make test
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  make DESTDIR="$pkgdir" PREFIX=/usr SYSTEMD_USER_DIR=/usr/lib/systemd/user install
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
