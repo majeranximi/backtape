@@ -138,7 +138,7 @@ jobs:
           ./install.sh
           cat ~/.config/autostart/backtape-recorder.desktop
           sleep 3
-          ~/.local/bin/backtape status | grep '"running"'
+          ~/.local/bin/backtape status | grep '"running"' || { timeout 5 ~/.local/bin/backtape daemon; exit 1; }
           ./uninstall.sh
           test ! -e ~/.config/autostart/backtape-recorder.desktop
 

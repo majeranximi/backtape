@@ -2,6 +2,7 @@
 import copy
 import json
 import os
+import tempfile
 from pathlib import Path
 
 APP_NAME = "Backtape"
@@ -15,7 +16,14 @@ for _new in (CONFIG_DIR, CACHE_DIR, STATE_DIR):
     _old = _new.with_name("klipiarka")
     if _old.is_dir() and not _new.exists():
         _old.rename(_new)
-RUNTIME_DIR = Path(os.environ.get("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}"))
+RUNTIME_DIR = Path(os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}")
+if not RUNTIME_DIR.is_dir():
+    # bez systemd-logind/elogind (np. część Gentoo z OpenRC) nie ma /run/user/<uid> – prywatny katalog w /tmp
+    RUNTIME_DIR = Path(tempfile.gettempdir()) / f"backtape-{os.getuid()}"
+    RUNTIME_DIR.mkdir(mode=0o700, exist_ok=True)
+    _st = RUNTIME_DIR.lstat()
+    if _st.st_uid != os.getuid() or _st.st_mode & 0o077 or RUNTIME_DIR.is_symlink():
+        raise SystemExit(f"{RUNTIME_DIR} is not a private directory owned by you – refusing to use it")
 CONTROL_SOCKET = RUNTIME_DIR / "backtape.sock"
 GSR_SOCKET = RUNTIME_DIR / "backtape-gsr.sock"
 
