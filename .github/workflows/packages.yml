@@ -107,8 +107,11 @@ jobs:
           emerge --oneshot --nodeps media-video/backtape
           head -3 /usr/bin/backtape
           ls /usr/share/backtape/backtape/gui.py /usr/lib/systemd/user/backtape.service
-      - name: All dependencies resolve
-        run: emerge --pretend --verbose media-video/backtape
+      - name: All dependencies resolve (desktop profile, like a gaming PC)
+        run: |
+          eselect profile set $(eselect profile list | grep -oE 'default/linux/amd64/[0-9.]+/desktop ' | head -1)
+          eselect profile show
+          emerge --pretend --verbose media-video/backtape
 
   install-script:
     name: install.sh (${{ matrix.image }})
