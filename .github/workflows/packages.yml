@@ -99,7 +99,7 @@ jobs:
         run: ./install.sh --deps-only
       - name: All dependencies are present
         run: |
-          gpu-screen-recorder --version
+          command -v gpu-screen-recorder  # gsr refuses to run as root, so only check it is installed
           command -v ffmpeg && command -v pactl && command -v make
           python3 -c 'import gi; gi.require_version("Gtk","4.0"); gi.require_version("Adw","1"); from gi.repository import Gtk, Adw; print("GTK", Gtk.get_major_version(), Gtk.get_minor_version(), "Adw", Adw.get_major_version(), Adw.get_minor_version())'
           python3 -c 'import ctypes.util; assert ctypes.util.find_library("mpv"), "libmpv"; print("libmpv ok")'

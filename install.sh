@@ -47,7 +47,7 @@ install_deps() {
       $sudo apt-get install -y build-essential meson ninja-build pkg-config git cmake nasm python3 \
         libx11-dev libxcomposite-dev libxrandr-dev libxfixes-dev libxdamage-dev libwayland-dev libwayland-bin \
         wayland-protocols libva-dev libpulse-dev libdrm-dev libcap-dev libcap2-bin libdbus-1-dev libvulkan-dev \
-        linux-libc-dev libpipewire-0.3-dev libspa-0.2-dev libgl-dev libegl-dev libglvnd-dev
+        linux-libc-dev libpipewire-0.3-dev libspa-0.2-dev libgl-dev libegl-dev libglvnd-dev libmp3lame-dev
       build_gsr "$sudo"
     fi
   elif command -v zypper >/dev/null; then
@@ -56,7 +56,7 @@ install_deps() {
       $sudo zypper install -y gcc gcc-c++ meson ninja pkgconf git cmake nasm python3 \
         libX11-devel libXcomposite-devel libXrandr-devel libXfixes-devel libXdamage-devel wayland-devel \
         wayland-protocols-devel libva-devel libpulse-devel libdrm-devel libcap-devel libcap-progs dbus-1-devel \
-        vulkan-headers linux-glibc-devel pipewire-devel Mesa-libGL-devel Mesa-libEGL-devel libglvnd-devel
+        vulkan-headers linux-glibc-devel pipewire-devel Mesa-libGL-devel Mesa-libEGL-devel libglvnd-devel libmp3lame-devel
       build_gsr "$sudo"
     fi
   else
