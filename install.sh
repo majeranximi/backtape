@@ -16,6 +16,7 @@ check_deps() {
 
 GSR_VERSION=6.2.0
 GSR_REPO=https://repo.dec05eba.com/gpu-screen-recorder
+VK_HEADERS=v1.4.369
 
 # gpu-screen-recorder ze źródeł (Debian, Ubuntu, openSUSE go nie mają). -Dffmpeg_static=true buduje
 # własny FFmpeg z poprawkami autora, więc działa niezależnie od wersji FFmpeg w systemie (jak wersja Flatpak).
@@ -24,7 +25,16 @@ build_gsr() {
   echo "Building gpu-screen-recorder $GSR_VERSION from source (this takes a few minutes)..."
   dir=$(mktemp -d)
   git clone --quiet --depth 1 --branch "$GSR_VERSION" "$GSR_REPO" "$dir/gsr"
-  if ! (cd "$dir/gsr" && meson setup build --prefix=/usr --buildtype=release -Dstrip=true -Dffmpeg_static=true \
+  local pcpath="${PKG_CONFIG_PATH:-}"
+  if ! pkg-config --atleast-version=1.3.277 vulkan 2>/dev/null; then
+    # FFmpeg 9 potrzebuje nowszych nagłówków Vulkan niż np. Ubuntu 24.04 – tylko na czas budowania, w katalogu tymczasowym
+    git clone --quiet --depth 1 --branch "$VK_HEADERS" https://github.com/KhronosGroup/Vulkan-Headers "$dir/vkh"
+    mkdir -p "$dir/pc"
+    printf 'includedir=%s\nName: vulkan\nDescription: Vulkan headers\nVersion: %s\nLibs: -lvulkan\nCflags: -I${includedir}\n' \
+      "$dir/vkh/include" "${VK_HEADERS#v}" > "$dir/pc/vulkan.pc"
+    pcpath="$dir/pc${pcpath:+:$pcpath}"
+  fi
+  if ! (export PKG_CONFIG_PATH="$pcpath"; cd "$dir/gsr" && meson setup build --prefix=/usr --buildtype=release -Dstrip=true -Dffmpeg_static=true \
      && ninja -C build && $sudo ninja -C build install); then
     echo "Building gpu-screen-recorder failed. End of the bundled FFmpeg build logs:"
     for log in "$dir"/gsr/build/extra/ffmpeg/*/build.log; do [ -f "$log" ] && { echo "== $log"; tail -n 25 "$log"; }; done
