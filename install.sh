@@ -19,8 +19,10 @@ check_deps() {
 install_deps() {
   local sudo=""; [ "$(id -u)" -eq 0 ] || sudo="sudo"
   if command -v pacman >/dev/null; then
-    $sudo pacman -S --needed --noconfirm python-gobject gtk4 libadwaita mpv ffmpeg libpulse libnotify make
-    $sudo pacman -S --needed --noconfirm gpu-screen-recorder 2>/dev/null \
+    # Arch nie wspiera częściowych aktualizacji, więc -Syu; w terminalu pacman pyta o zgodę
+    local yes=""; [ -t 0 ] || yes="--noconfirm"
+    $sudo pacman -Syu --needed $yes python-gobject gtk4 libadwaita mpv ffmpeg libpulse libnotify make
+    $sudo pacman -S --needed $yes gpu-screen-recorder 2>/dev/null \
       || echo "gpu-screen-recorder is not in your repositories: install it from the AUR (e.g. yay -S gpu-screen-recorder)."
   elif command -v dnf >/dev/null; then
     $sudo dnf install -y python3-gobject gtk4 libadwaita mpv-libs ffmpeg-free pulseaudio-utils libnotify make
