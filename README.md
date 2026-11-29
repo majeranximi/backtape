@@ -1,8 +1,8 @@
-# Backtape
+# Backtape – Linux game clipper
 
 <img src="data/backtape.svg" width="96" align="right" alt="">
 
-Backtape keeps the last minutes of your game in memory and saves them as a clip when you press **Alt+F8**, like Medal or ShadowPlay, but for Linux. Clips open in a small editor where you trim them and mute or rebalance each audio track before saving.
+Backtape is a clipper for Linux gamers. It keeps the last minutes of your game in memory and saves them as a clip when you press **Alt+F8**: instant replay like Medal or NVIDIA ShadowPlay, but for Linux, on Wayland and X11. Clips open in a small editor where you trim them and mute or rebalance each audio track before saving.
 
 ![Editor](docs/editor.png)
 
